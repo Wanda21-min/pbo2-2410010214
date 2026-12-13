@@ -251,4 +251,11 @@ Constraint yang bekerja: Constraint UNIQUE pada kolom kode (kode VARCHAR(10) NOT
 No value specified for parameter 1
 Penjelasan: Query SELECT kode, judul FROM buku WHERE judul LIKE ? ORDER BY judul memiliki 1 parameter placeholder (?), tetapi nilainya belum diisi sebelum query dieksekusi, sehingga driver JDBC menolaknya.
 
-
+# P12
+## Kode dibantu AI
+## Jawaban Eksperimen
+1. Buku yang ditambahkan tetap ada setelah aplikasi ditutup dan dijalankan lagi. Penyebabnya, data sekarang disimpan di tabel buku pada database MySQL pbo2_perpustakaan, bukan di memori aplikasi.
+2. Penghapusan ditolak dan muncul pesan: "Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman", beserta detail foreign key dari MySQL. Penyebabnya, buku PBO-001 masih dirujuk oleh tabel peminjaman melalui foreign key fk_peminjaman_buku. Jika buku dihapus, baris peminjaman akan menunjuk ke buku yang tidak ada, sehingga MySQL menolak DELETE dengan SQLIntegrityConstraintViolationException
+3. Muncul pesan kesalahan: "Data buku gagal dibaca", beserta detail penyebabnya, yaitu kegagalan koneksi (Communications link failure) karena server MySQL tidak aktif. Aplikasi tidak berhenti; jendela tetap terbuka dan tabel menampilkan data terakhir. Alurnya: klik Cari memanggil muatData(), yang memanggil dao.semua() atau dao.cari(...). BukuDaoJdbc membuka koneksi melalui Database.buka(), tetapi koneksi gagal karena MySQL mati, sehingga terjadi SQLException
+4. Tabel di aplikasi langsung berubah: judul GIT-001 menjadi "Pro Git Edisi 2". Penyebabnya, aplikasi tidak menyimpan salinan data sendiri. Setiap klik Cari menjalankan SELECT baru ke database melalui BukuDaoJdbc, sehingga hasilnya selalu mencerminkan isi tabel buku saat itu
+5. Ya, aplikasi tetap berjalan normal walaupun MySQL mati. BukuDaoMemori menyimpan data di List dan tidak membuka koneksi database sama sekali, sehingga tidak bergantung pada MySQL. Tabel menampilkan 8 buku contoh dari denganContoh(), dan tambah/ubah/hapus/cari tetap berfungsi.
