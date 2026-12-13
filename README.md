@@ -229,3 +229,26 @@ Menambahkan displayedMnemonic pada alamat :
 ## Link Video Demo Mini Proyek
 ** https://drive.google.com/file/d/1ZCIIsLj-6SgNgP10o6TuTVs6lx1s90SP/view?usp=sharing
 
+# P11
+## Kode di bantu AI
+## Tangkapan Layar Output CrudAnggotaKonsol :
+1. <img width="539" height="263" alt="Screenshot 2026-12-13 113852" src="https://github.com/user-attachments/assets/9fc84bdc-315e-464f-a3dc-8e4b9a4293cc" />
+2. <img width="783" height="108" alt="Screenshot 2026-12-13 113916" src="https://github.com/user-attachments/assets/ce74e74e-b96e-462e-84af-f981564790e6" />
+
+## Jawaban Eksperimen 
+1. Pesan Yang Muncul:
+Koneksi gagal: Communications link failure
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+Penjelasan: Layanan MySQL/MariaDB sedang mati sehingga driver JDBC tidak dapat membuka koneksi ke localhost:3306. Error ini tertangkap oleh blok catch (SQLException e) di UjiKoneksi.java.
+2. Exception yang terjadi: java.lang.IllegalStateException
+(Pesan: "File config.properties tidak ditemukan. Salin config.example.properties menjadi config.properties.")
+Berasal dari method: KoneksiDatabase.bacaKonfigurasi() (yang dipanggil oleh KoneksiDatabase.buka() dari UjiKoneksi.main()).
+Penjelasan: Karena IllegalStateException bukan turunan dari SQLException, exception ini tidak tertangkap oleh blok catch (SQLException e) di UjiKoneksi.java sehingga program berhenti dengan stack trace.
+3. Mengapa INSERT ditolak: Karena kode buku PBO-001 sudah ada di dalam tabel buku (Core Java Fundamentals), sehingga MySQL/MariaDB menolak penambahan baris baru dengan pesan:
+java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key 'kode'
+Constraint yang bekerja: Constraint UNIQUE pada kolom kode (kode VARCHAR(10) NOT NULL UNIQUE).
+4. Yang terjadi: Program gagal saat memanggil ps.executeQuery() dan melempar java.sql.SQLException:
+No value specified for parameter 1
+Penjelasan: Query SELECT kode, judul FROM buku WHERE judul LIKE ? ORDER BY judul memiliki 1 parameter placeholder (?), tetapi nilainya belum diisi sebelum query dieksekusi, sehingga driver JDBC menolaknya.
+
+
